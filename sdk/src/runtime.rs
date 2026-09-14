@@ -5,7 +5,7 @@ use std::{
     sync::Arc,
 };
 
-use dmmf::from_precomputed_parts;
+use ::dmmf::from_precomputed_parts;
 use query_core::schema_builder;
 
 use crate::{
