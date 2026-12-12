@@ -14,14 +14,14 @@ resolver = "2"
 [workspace.dependencies]
 prisma-client-rust = { path = "crates/lib" }
 
-diagnostics = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-dmmf = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-prisma-models = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-psl = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-query-core = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-schema-core = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-request-handlers = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
-user-facing-errors = { git = "https://github.com/Brendonovich/prisma-engines", branch = "5.1.0-patched" }
+diagnostics = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+dmmf = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+prisma-models = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+psl = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+query-core = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+schema-core = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+request-handlers = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
+user-facing-errors = { git = "https://github.com/BlackLuny/prisma-engines", branch = "codex/1483-engines-5-1" }
 
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
