@@ -265,6 +265,9 @@ pub fn model_data(
         }
     }));
 
+    // UniqueWhereParam and its constructors live in the model module.
+    // Resolve enums relative to the generated client, including nested clients.
+    let client_path = quote!(super::);
     let compound_field_accessors = unique_field_combos(model).iter().flat_map(|fields| {
         if fields.len() == 1 {
             let field = fields[0];
@@ -273,7 +276,7 @@ pub fn model_data(
                 field
             ).unwrap();
 
-            entries.push(Variant::unique(field, read_filter, module_path));
+            entries.push(Variant::unique(field, read_filter, &client_path));
 
             None
         } else {
@@ -285,8 +288,8 @@ pub fn model_data(
             let ((field_defs, field_types), (prisma_values, field_names_snake)):
                 ((Vec<_>, Vec<_>), (Vec<_>, Vec<_>)) = fields.into_iter().map(|field| {
                 let field_type = match field.ast_field().arity {
-                    FieldArity::List | FieldArity::Required => field.type_tokens(module_path),
-                    FieldArity::Optional => field.scalar_field_type().to_tokens(module_path, &FieldArity::Required, field.db)
+                    FieldArity::List | FieldArity::Required => field.type_tokens(&client_path),
+                    FieldArity::Optional => field.scalar_field_type().to_tokens(&client_path, &FieldArity::Required, field.db)
                 }.unwrap();
 
                 let field_name_snake = snake_ident(field.name());
