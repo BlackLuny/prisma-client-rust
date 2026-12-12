@@ -102,8 +102,8 @@ impl<'a, Actions: ModelTypes> FindMany<'a, Actions> {
                         .into(),
                     )
                 }),
-                skip.map(|skip| ("skip".to_string(), PrismaValue::Int(skip as i32).into())),
-                take.map(|take| ("take".to_string(), PrismaValue::Int(take as i32).into())),
+                skip.map(|skip| ("skip".to_string(), PrismaValue::Int(skip).into())),
+                take.map(|take| ("take".to_string(), PrismaValue::Int(take).into())),
             ]
             .into_iter()
             .flatten(),
@@ -304,9 +304,9 @@ impl<Actions: ModelTypes> ManyArgs<Actions> {
                 )
             }),
             self.skip
-                .map(|skip| ("skip".to_string(), PrismaValue::Int(skip as i32))),
+                .map(|skip| ("skip".to_string(), PrismaValue::Int(skip))),
             self.take
-                .map(|take| ("take".to_string(), PrismaValue::Int(take as i32))),
+                .map(|take| ("take".to_string(), PrismaValue::Int(take))),
         ]
         .into_iter()
         .flatten()

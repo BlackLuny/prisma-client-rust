@@ -40,5 +40,13 @@ pub fn generate(args: &GenerateArgs) -> TokenStream {
         static DATABASE_STR: &'static str = #database_string;
 
         #migrations_include
+
+        pub async fn new_client() -> Result<PrismaClient, #pcr::NewClientError> {
+            PrismaClient::_builder().build().await
+        }
+
+        pub async fn new_client_with_url(url: &str) -> Result<PrismaClient, #pcr::NewClientError> {
+            PrismaClient::_builder().with_url(url.to_owned()).build().await
+        }
     }
 }
