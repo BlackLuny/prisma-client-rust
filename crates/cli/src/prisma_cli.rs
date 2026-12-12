@@ -37,5 +37,10 @@ pub fn main(args: &Vec<String>) {
     cmd.stdin(std::process::Stdio::inherit());
     cmd.stderr(std::process::Stdio::inherit());
 
-    cmd.output().unwrap();
+    // Preserve "migrate diff --exit-code" (2 for drift) and generation
+    // failures. An existing generated file must not mask a failed command.
+    let status = cmd.status().expect("failed to start the Prisma CLI");
+    if !status.success() {
+        std::process::exit(status.code().unwrap_or(1));
+    }
 }

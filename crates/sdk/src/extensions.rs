@@ -1,4 +1,4 @@
-use dmmf::{DmmfTypeReference, TypeLocation};
+use ::dmmf::{DmmfTypeReference, TypeLocation};
 use prisma_models::walkers::{
     CompositeTypeFieldWalker, FieldWalker, ModelWalker, RefinedFieldWalker, ScalarFieldWalker,
 };
@@ -235,7 +235,7 @@ impl ScalarTypeExt for ScalarType {
         let v = quote!(#pcr::PrismaValue);
 
         match self {
-            ScalarType::Int => quote!(#v::Int(#var)),
+            ScalarType::Int => quote!(#v::Int(i64::from(#var))),
             ScalarType::BigInt => quote!(#v::BigInt(#var)),
             ScalarType::Float => quote!(#v::Float(#var)),
             ScalarType::Decimal => quote!(#v::String(#var.to_string())),

@@ -7,7 +7,7 @@ use psl::{
 };
 use std::collections::HashSet;
 
-use dmmf::{DataModelMetaFormat, DmmfInputField, DmmfInputType, DmmfSchema, TypeLocation};
+use ::dmmf::{DataModelMetaFormat, DmmfInputField, DmmfInputType, DmmfSchema, TypeLocation};
 use proc_macro2::TokenStream;
 
 use crate::{dmmf::EngineDMMF, prelude::*};
@@ -234,38 +234,23 @@ impl<'a> GenerateArgs<'a> {
                             field.name()
                         ))?;
 
-                        let mut fields = vec![];
-
-                        let scalar_name = {
-                            let mut scalar_name = None;
-
-                            fields.extend(input_type.fields.iter().filter_map(|field| {
-                                if field.name == "set" {
-                                    for input_type in &field.input_types {
-                                        match input_type.location {
-                                            TypeLocation::Scalar if input_type.typ != "null" => {
-                                                scalar_name = Some(input_type.typ.clone() + "List");
-                                            }
-                                            _ => {}
-                                        }
-                                    }
-                                }
-
-                                field
-                                    .input_types
-                                    .iter()
-                                    .find(|input_type| match input_type.location {
-                                        TypeLocation::Scalar if input_type.typ != "null" => true,
-                                        _ => false,
-                                    })
-                                    .map(|_| field)
-                            }));
-
-                            scalar_name
-                        }?;
+                        // Both scalar and enum arrays have a list-valued set input.
+                        let set = input_type.fields.iter().find(|f| f.name == "set")?;
+                        let element = set.input_types.iter().find(|t| {
+                            t.is_list && matches!(t.location, TypeLocation::Scalar | TypeLocation::EnumTypes)
+                        })?;
+                        let fields = input_type
+                            .fields
+                            .iter()
+                            .filter(|field| {
+                                field.input_types.iter().any(|t| {
+                                    t.typ == element.typ && t.is_list
+                                })
+                            })
+                            .collect();
 
                         Some(Filter {
-                            name: scalar_name,
+                            name: format!("{}List", element.typ),
                             fields,
                         })
                     })
@@ -361,6 +346,11 @@ pub trait DmmfInputFieldExt {
 
 impl DmmfInputFieldExt for DmmfInputField {
     fn arity(&self) -> FieldArity {
+        // Prisma 5 offers both T and T[] for push. Keep ZFC's batch API even
+        // when the single-element input appears first in the DMMF.
+        if self.name == "push" && self.input_types.iter().any(|typ| typ.is_list) {
+            return FieldArity::List;
+        }
         let input_type = self
             .input_types
             .iter()

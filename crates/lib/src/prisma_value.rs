@@ -24,7 +24,8 @@ pub enum PrismaValue {
     String(scalar_types::String),
     Boolean(scalar_types::Boolean),
     Enum(String),
-    Int(scalar_types::Int),
+    // Raw SQL arguments use the full signed range; generated Prisma Int fields remain i32.
+    Int(i64),
     Uuid(Uuid),
     List(Vec<PrismaValue>),
     Json(scalar_types::Json),
@@ -79,7 +80,7 @@ impl From<prisma_models::PrismaValue> for PrismaValue {
             prisma_models::PrismaValue::String(value) => Self::String(value),
             prisma_models::PrismaValue::Boolean(value) => Self::Boolean(value),
             prisma_models::PrismaValue::Enum(value) => Self::Enum(value),
-            prisma_models::PrismaValue::Int(value) => Self::Int(value as i32),
+            prisma_models::PrismaValue::Int(value) => Self::Int(value),
             prisma_models::PrismaValue::Uuid(value) => Self::Uuid(value),
             prisma_models::PrismaValue::List(value) => {
                 Self::List(value.into_iter().map(Into::into).collect())
@@ -137,7 +138,7 @@ impl From<PrismaValue> for prisma_models::PrismaValue {
             PrismaValue::String(value) => Self::String(value),
             PrismaValue::Boolean(value) => Self::Boolean(value),
             PrismaValue::Enum(value) => Self::Enum(value),
-            PrismaValue::Int(value) => Self::Int(value as i64),
+            PrismaValue::Int(value) => Self::Int(value),
             PrismaValue::Uuid(value) => Self::Uuid(value),
             PrismaValue::List(value) => Self::List(value.into_iter().map(Into::into).collect()),
             PrismaValue::Json(value) => Self::Json(serde_json::to_string(&value).unwrap()),
@@ -154,6 +155,23 @@ impl From<PrismaValue> for prisma_models::PrismaValue {
             }
             PrismaValue::BigInt(value) => Self::BigInt(value),
             PrismaValue::Bytes(value) => Self::Bytes(value),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PrismaValue;
+    use crate::Raw;
+
+    #[test]
+    fn raw_integer_round_trips_without_narrowing() {
+        for n in [i64::MIN, -1, 0, 9_007_199_254_740_993, i64::MAX] {
+            let value = PrismaValue::from(prisma_models::PrismaValue::Int(n));
+            assert!(matches!(value, PrismaValue::Int(i) if i == n));
+            let (sql, args) = Raw::new("SELECT {}::bigint", vec![value]).convert("postgresql");
+            assert_eq!(sql, "SELECT $1::bigint");
+            assert_eq!(args[0].as_i64(), Some(n));
         }
     }
 }
